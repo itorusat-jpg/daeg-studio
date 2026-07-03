@@ -67,6 +67,28 @@ DAEG_HYBRID forgets ~2x less than Adam at equal final accuracy,
 consistently across all 5 seeds. Synthetic tasks only — real-dataset
 validation (split-CIFAR) is the next step before any external claim.
 
+### Ablation: which mechanism does it? (`benchmarks/continual_ablation.py`)
+
+g_daeg = state_damp * gamma_rubber * continuum_alpha; each factor
+neutralised individually, same 5 seeds:
+
+| Variant | Forgetting |
+|---|---|
+| Adam (baseline) | +0.601 ± 0.028 |
+| DAEG full | +0.293 ± 0.032 |
+| без continuum | +0.550 ± 0.027 |
+| без state-damping | +0.343 ± 0.033 |
+| без rubber | +0.295 ± 0.032 |
+| только continuum | +0.346 ± 0.034 |
+| только state-damping | +0.552 ± 0.028 |
+| только rubber | +0.599 ± 0.031 |
+
+Conclusion: **the Continuum active-depth damping is the driver** (alone
+it captures ~85% of the effect), state damping adds a small secondary
+contribution, auto-rubber contributes nothing to forgetting reduction
+on this benchmark. Fisher memory is not even active in HYBRID — the
+effect comes from the lightweight part of the pipeline.
+
 ## Requirements
 
 - Python >= 3.11, numpy >= 1.26, torch >= 2.0
