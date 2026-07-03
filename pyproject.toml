@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "daeg-studio"
+version = "0.1.0"
+description = "DAEG Studio — training telemetry, instability alerts and dashboards for the DAEG optimizer ecosystem (works with any torch optimizer)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "torch>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2"]
+# The 'daeg' package (itorusat-jpg/daeg) unlocks rich telemetry
+# (cognitive states, g_daeg, meta-tuner) and the default Enterprise
+# comparison. Install it from the sibling repo: pip install -e ../daeg
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["daeg_studio*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
