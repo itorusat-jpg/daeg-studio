@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: daeg-studio
+      - name: Checkout daeg (sibling dependency for rich-telemetry tests)
+        uses: actions/checkout@v4
+        with:
+          repository: itorusat-jpg/daeg
+          token: ${{ secrets.DAEG_REPO_TOKEN }}
+          path: daeg
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ./daeg-studio[dev]
+      - name: Run tests
+        working-directory: daeg-studio
+        run: python -m pytest -q
