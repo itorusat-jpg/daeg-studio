@@ -126,6 +126,40 @@ def load_dataset(name: str, data_dir: str, smoke: bool):
 # ── Optimizers ────────────────────────────────────────────────────────────────
 
 
+class Lion(torch.optim.Optimizer):
+    """Lion (Chen et al., 2023, "Symbolic Discovery of Optimization
+    Algorithms") — sign-of-interpolated-momentum update. Inline
+    implementation of the published pseudocode to avoid an extra
+    dependency. Hyperparameters follow the paper's guidance: lr ~3-10x
+    smaller than Adam's, weight decay ~3-10x larger."""
+
+    def __init__(self, params, lr=1e-4, betas=(0.9, 0.99), weight_decay=1e-2):
+        defaults = dict(lr=lr, betas=betas, weight_decay=weight_decay)
+        super().__init__(params, defaults)
+
+    @torch.no_grad()
+    def step(self, closure=None):
+        loss = None
+        if closure is not None:
+            with torch.enable_grad():
+                loss = closure()
+        for group in self.param_groups:
+            lr, (b1, b2), wd = group["lr"], group["betas"], group["weight_decay"]
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                state = self.state[p]
+                if "m" not in state:
+                    state["m"] = torch.zeros_like(p)
+                m = state["m"]
+                update = (m * b1 + p.grad * (1 - b1)).sign_()
+                if wd != 0:
+                    update = update.add(p, alpha=wd)
+                p.add_(update, alpha=-lr)
+                m.mul_(b2).add_(p.grad, alpha=1 - b2)
+        return loss
+
+
 def make_optimizer(name: str, model: nn.Module, total_steps: int):
     """Returns (torch_optimizer, daeg_pure_modulator_or_None)."""
     params = model.parameters()
@@ -133,6 +167,8 @@ def make_optimizer(name: str, model: nn.Module, total_steps: int):
         return torch.optim.Adam(params, lr=1e-3), None
     if name == "adamw":
         return torch.optim.AdamW(params, lr=1e-3, weight_decay=1e-2), None
+    if name == "lion":
+        return Lion(params, lr=1e-4, weight_decay=1e-2), None
     if name == "daeg_hybrid":
         from daeg import AdamWithDAEGModulation
         return AdamWithDAEGModulation(params, lr=1e-3,
