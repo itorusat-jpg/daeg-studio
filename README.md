@@ -53,10 +53,19 @@ results = compare(n_tasks=3, steps_per_task=200, seed=0, tier="enterprise")
 
 Measures catastrophic forgetting on synthetic linear-teacher tasks
 (CPU, seconds, no downloads). Honest scope: this is a *mechanism*
-benchmark, not a SOTA claim. Observed on the demo run (seed 0):
-DAEG_HYBRID forgetting +0.252 vs Adam +0.566 at equal final accuracy —
-promising, unvalidated on real datasets. Real-dataset validation
-(split-CIFAR) is the next step.
+benchmark, not a SOTA claim.
+
+Measured result (5 seeds, 3 tasks x 200 steps,
+`benchmarks/continual_multiseed.py`):
+
+| Optimizer | Forgetting | Final accuracy |
+|---|---|---|
+| Adam | +0.601 ± 0.028 | 0.475 ± 0.014 |
+| DAEG_HYBRID | **+0.293 ± 0.032** | 0.480 ± 0.017 |
+
+DAEG_HYBRID forgets ~2x less than Adam at equal final accuracy,
+consistently across all 5 seeds. Synthetic tasks only — real-dataset
+validation (split-CIFAR) is the next step before any external claim.
 
 ## Requirements
 
